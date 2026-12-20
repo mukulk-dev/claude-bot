@@ -37,11 +37,14 @@
     "bda.20",
     "bda.21",
     "bda.22",
-    "bda.23"
+    "bda.23",
+    "bda.24",
+    "bda.25",
+    "bda.26",
+    "bda.27"
    ],
    "extra_bda_owner_names": [
-    "BDA display name 1",
-    "BDA display name 2"
+    "BDA display name 1"
    ]
   },
   {
@@ -63,7 +66,8 @@
     "bda.10",
     "bda.11",
     "bda.12",
-    "bda.13"
+    "bda.13",
+    "bda.14"
    ],
    "extra_bda_owner_names": []
   }
