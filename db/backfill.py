@@ -50,10 +50,14 @@ def main():
         with Browser() as br:
             we = WebEngage(br)
             for ch, kind, c in chunk:
-                c["detail"] = we.detail(kind, c["id"])
-                c["rows"] = we.users(kind, c["id"], c["start"])
+                try:
+                    c["detail"] = we.detail(kind, c["id"])
+                    c["rows"] = we.users(kind, c["id"], c["start"])
+                except Exception as e:  # WebEngage sometimes errors on one old campaign: skip it, keep going
+                    c["skip"] = str(e)[:150]
+                    log.warning(f"skipped {ch} {c['id']}: {c['skip']}")
         for ch in ("email", "whatsapp"):
-            for c in [c for cch, _, c in chunk if cch == ch]:
+            for c in [c for cch, _, c in chunk if cch == ch and "skip" not in c]:
                 try:
                     total += store.store(conn, [c], ch)
                 except Exception as e:  # one odd campaign must not stop the backfill
