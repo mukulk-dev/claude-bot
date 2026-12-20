@@ -1,0 +1,71 @@
+{
+ "webengage_account": "~xxxxxxxxx",
+ "crm_origin": "https://<program>.crm.example.com",
+ "ingest_url": "https://<project-ref>.supabase.co/functions/v1/neo-ingest",
+ "crm_admin_owner_id": "00000000-0000-0000-0000-000000000000",
+ "staff_email_domain": "example.com",
+ "sheet_id": "<google-sheet-id>",
+ "slack_owner_id": "U0XXXXXXX",
+ "slack_assigner_id": "U0XXXXXXX",
+ "programs": [
+  {
+   "key": "neovarsity",
+   "label": "Neovarsity",
+   "webengage_tag": "neovarsity",
+   "tab_prefix": "",
+   "mark_from": "2026-12-06T00:00:00+05:30",
+   "bda_usernames": [
+    "bda.01",
+    "bda.02",
+    "bda.03",
+    "bda.04",
+    "bda.05",
+    "bda.06",
+    "bda.07",
+    "bda.08",
+    "bda.09",
+    "bda.10",
+    "bda.11",
+    "bda.12",
+    "bda.13",
+    "bda.14",
+    "bda.15",
+    "bda.16",
+    "bda.17",
+    "bda.18",
+    "bda.19",
+    "bda.20",
+    "bda.21",
+    "bda.22",
+    "bda.23"
+   ],
+   "extra_bda_owner_names": [
+    "BDA display name 1",
+    "BDA display name 2"
+   ]
+  },
+  {
+   "key": "iitr",
+   "label": "IITR",
+   "webengage_tag": "iitr",
+   "tab_prefix": "IITR ",
+   "mark_from": "2026-12-17T00:00:00+05:30",
+   "bda_usernames": [
+    "bda.01",
+    "bda.02",
+    "bda.03",
+    "bda.04",
+    "bda.05",
+    "bda.06",
+    "bda.07",
+    "bda.08",
+    "bda.09",
+    "bda.10",
+    "bda.11",
+    "bda.12",
+    "bda.13"
+   ],
+   "extra_bda_owner_names": []
+  }
+ ]
+}
