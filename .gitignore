@@ -1,0 +1,17 @@
+# secrets and live state: never commit
+config.env
+settings.json
+state.json
+google-sa.json
+.kush-last.json
+*.dump
+backups/
+logs/
+venv/
+profile/
+__pycache__/
+*.bak*
+db/verified.json
+db/campaigns_seed.json
+.browser.lock
+*.out
