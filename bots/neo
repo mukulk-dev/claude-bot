@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# neo – look after the Neovarsity/IITR bots on this server.
+#   neo status            when each bot last ran, whether it worked, when it runs next
+#   neo run <bot>         run a bot now (clickbot | assignbot)
+#   neo test <bot>        dry run, changes nothing (clickbot | assignbot)
+#   neo logs <bot>        last 40 lines of that bot's log
+#   neo stop <bot>        pause a bot's schedule      neo start <bot>   resume it
+#   neo check             test all connections (WebEngage, CRM, Supabase, Sheet, Slack)
+#   neo login             open the browser login (run `ssh -N -L 6080:localhost:6080 oracle` on your Mac first)
+D=/home/ubuntu/neo-automation
+BOTS="clickbot assignbot cleanupbot"
+declare -A SCRIPT=([clickbot]=refresh [assignbot]=recheck)
+need() { [[ " $BOTS " == *" $1 "* ]] || { echo "unknown bot '$1'. Bots: $BOTS"; exit 1; }; }
+
+case "$1" in
+  status|"")
+    printf "%-11s %-9s %-22s %-22s %s\n" BOT SCHEDULE "LAST RUN" "NEXT RUN" RESULT
+    for b in $BOTS; do
+      en=$(systemctl is-enabled neo-$b.timer 2>/dev/null); [ "$en" = enabled ] && en=on || en=PAUSED
+      last=$(systemctl show neo-$b.timer -p LastTriggerUSec --value | cut -c5-20)
+      next=$(systemctl show neo-$b.timer -p NextElapseUSecRealtime --value | cut -c5-20)
+      res=$(systemctl show neo-$b.service -p Result --value)
+      [ "$(systemctl is-active neo-$b.service)" = activating ] && res="running now"
+      printf "%-11s %-9s %-22s %-22s %s\n" "$b" "$en" "${last:--}" "${next:--}" "$res"
+    done ;;
+  run)  need "$2"; echo "running $2 (it keeps running if you disconnect)…"; sudo systemctl start --no-block neo-$2.service; sleep 2; neo status ;;
+  test) need "$2"; cd $D && ./venv/bin/python ${SCRIPT[$2]}.py --dry-run ;;
+  logs) need "$2"; f=$(ls -t $D/logs/${SCRIPT[$2]}-*.log 2>/dev/null | head -1); [ -n "$f" ] && tail -40 "$f" || journalctl -u neo-$2 -n 40 --no-pager ;;
+  stop)  need "$2"; sudo systemctl disable --now neo-$2.timer >/dev/null && echo "$2 paused" ;;
+  start) need "$2"; sudo systemctl enable --now neo-$2.timer >/dev/null && echo "$2 resumed" ;;
+  check) cd $D && ./venv/bin/python check.py ;;
+  login) cd $D && ./login.sh --wait ;;
+  *) sed -n '2,10p' "$0" ;;
+esac
