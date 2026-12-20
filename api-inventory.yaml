@@ -1,0 +1,91 @@
+# Every API the bots call. calls_per_day are estimates from logs (Dec 2026).
+# official: true = documented public API; false = internal web API used through a signed-in browser session.
+apis:
+  - name: WebEngage campaign lists
+    used_by: [click_bot, backfill]
+    endpoint: GET /api/v1/accounts/{account}/{emails|whatsapp-messages}?tags={program}
+    access: read
+    official: false
+    auth: browser session (signed in by a person)
+    calls_per_day: 12
+
+  - name: WebEngage campaign detail
+    used_by: [click_bot]
+    endpoint: GET /api/v1/accounts/{account}/{kind}/{campaign_id}
+    access: read
+    official: false
+    auth: browser session
+    calls_per_day: 10-25
+
+  - name: WebEngage recipient engagement (list-users)
+    used_by: [click_bot, assignment_bot (only to confirm a click before a repair)]
+    endpoint: GET /api/v3/accounts/{account}/{kind}/{campaign_id}/list-users?viewType=engagement
+    access: read
+    official: false
+    auth: browser session
+    calls_per_day: 50-150 (1 per 1,000 recipients); assignment bot usually 0
+
+  - name: CRM token refresh
+    used_by: [click_bot, assignment_bot]
+    endpoint: GET /core/refresh
+    access: read
+    official: false
+    auth: browser session (refresh cookie)
+    calls_per_day: 10-30
+
+  - name: CRM GraphQL (lead search, activities, owner changes)
+    used_by: [click_bot, assignment_bot]
+    endpoint: POST /core/graphql
+    access: read
+    official: false
+    auth: bearer token from /core/refresh
+    calls_per_day: 500-4000 (8 assignment runs + 1 click run)
+
+  - name: CRM create lead activity
+    used_by: [click_bot, assignment_bot (repairs only)]
+    endpoint: POST /core/v1/leads/{lead_uuid}/lead_activities/
+    access: write
+    official: false
+    auth: bearer token
+    calls_per_day: 0-150 (one per new click; 105 on 2026-12-18); repairs usually 0
+    activity_types: [443 Email Link Clicked, 440 WhatsApp Message Opened]
+
+  - name: Google Sheets API
+    used_by: [click_bot, assignment_bot]
+    endpoint: spreadsheets.get / values.batchGet / values.update / values.append / batchUpdate
+    access: read+write (one tracking sheet only)
+    official: true
+    auth: service account key on the VM
+    calls_per_day: 100-250
+
+  - name: Supabase neo-ingest (own edge function)
+    used_by: [click_bot, assignment_bot, runbot]
+    endpoint: POST https://<project-ref>.supabase.co/functions/v1/neo-ingest
+    access: read+write (own project)
+    official: true
+    auth: shared ingest token (function secret + config.env)
+    calls_per_day: 50-150
+
+  - name: Postgres on the VM
+    used_by: [click_bot, backfill]
+    endpoint: local unix socket, database "neo"
+    access: read+write
+    official: true
+    auth: local OS user (peer)
+    calls_per_day: n/a (local)
+
+  - name: Slack chat.postMessage / conversations.open
+    used_by: [assignment_bot (Kush), click_bot + assignment_bot (owner, failures only)]
+    endpoint: https://slack.com/api/chat.postMessage
+    access: write (DMs to staff only)
+    official: true
+    auth: Slack bot token (Neovarsity Bot)
+    calls_per_day: 0-10
+
+  - name: Supabase SQL via Claude connector
+    used_by: [campaign_learnings]
+    endpoint: Supabase MCP execute_sql
+    access: read + insert into campaign_learnings
+    official: true
+    auth: Mukul's Supabase connector in Claude
+    calls_per_day: 5-30
