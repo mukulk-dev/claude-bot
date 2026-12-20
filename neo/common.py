@@ -401,6 +401,14 @@ def ingest_read(name, campaign_ids=None):
 def sheets():
     from google.oauth2 import service_account
     from googleapiclient.discovery import build
+    from googleapiclient import http as _gh
+    if not getattr(_gh.HttpRequest.execute, "_neo_retry", False):  # Google answers 5xx/429 now and then: retry
+        _orig = _gh.HttpRequest.execute
+
+        def _execute(self, http=None, num_retries=0):
+            return _orig(self, http=http, num_retries=max(num_retries, 6))
+        _execute._neo_retry = True
+        _gh.HttpRequest.execute = _execute
     creds = service_account.Credentials.from_service_account_file(
         str(BASE / CFG.get("GOOGLE_SA_FILE", "google-sa.json")),
         scopes=["https://www.googleapis.com/auth/spreadsheets"])
